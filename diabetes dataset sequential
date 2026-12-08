@@ -1,0 +1,42 @@
+
+from sklearn.datasets import load_diabetes
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, Input
+from tensorflow.keras.optimizers import Adam
+
+X, y = load_diabetes(return_X_y=True)
+
+X1, X2, y1, y2 = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+s = StandardScaler()
+X1, X2 = s.fit_transform(X1), s.transform(X2)
+
+for lr in [0.001, 0.01]:
+    for arch in [[16, 8], [32, 16, 8]]:
+        for ep in [50, 100]:
+            m = Sequential(
+                [Input(shape=(10,))] +
+                [Dense(n, activation='relu') for n in arch] +
+                [Dense(1)]
+            )
+
+            m.compile(
+                optimizer=Adam(learning_rate=lr),
+                loss='mse',
+                metrics=['mae']
+            )
+
+            m.fit(X1, y1, epochs=ep, verbose=0)
+
+            mae = m.evaluate(X2, y2, verbose=0)[1]
+
+            print(
+                "\nLearning Rate:", lr,
+                "\nArchitecture:", arch,
+                "\nEpochs:", ep,
+                "\nMAE:", round(mae, 2)
+            )
