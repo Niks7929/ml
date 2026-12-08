@@ -1,0 +1,40 @@
+
+import pandas as pd
+from itertools import product
+
+data = pd.read_csv("enjoysport.csv")
+
+X = data.iloc[:, :-1].values
+y = data.iloc[:, -1].values
+
+domains = [list(data[col].unique()) + ['?']
+           for col in data.columns[:-1]]
+
+hypotheses = list(product(*domains))
+
+print("Total Hypotheses:", len(hypotheses))
+
+valid = []
+
+for h in hypotheses:
+    correct = True
+
+    for x, label in zip(X, y):
+        prediction = all(
+            h[j] == '?' or h[j] == x[j]
+            for j in range(len(h))
+        )
+
+        if prediction != (label == 'Yes'):
+            correct = False
+            break
+
+    if correct:
+        valid.append(h)
+
+print("\nFinal Consistent Hypotheses:")
+
+for h in valid:
+    print(h)
+
+print("\nTotal Valid Hypotheses:", len(valid))
