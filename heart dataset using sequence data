@@ -1,0 +1,41 @@
+
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+from tensorflow.keras.optimizers import Adam
+
+df = pd.read_csv("heart.csv")
+
+df = pd.get_dummies(df, columns=["ca", "thal"], dtype=int)
+
+X = df.drop("heartdisease", axis=1)
+y = df["heartdisease"].astype(int)
+
+X = X.fillna(X.median())
+
+scaler = StandardScaler()
+X = scaler.fit_transform(X)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+model = Sequential([
+    Dense(16, activation="relu", input_shape=(X_train.shape[1],)),
+    Dense(8, activation="relu"),
+    Dense(5, activation="softmax")
+])
+
+model.compile(
+    optimizer=Adam(learning_rate=0.001),
+    loss="sparse_categorical_crossentropy",
+    metrics=["accuracy"]
+)
+
+model.fit(X_train, y_train, epochs=50, verbose=1)
+
+loss, accuracy = model.evaluate(X_test, y_test)
+
+print("Heart Disease Accuracy:", accuracy)
