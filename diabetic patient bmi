@@ -1,0 +1,34 @@
+
+import pandas as pd
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import StandardScaler
+
+data = {
+    "BMI": [33.6, 26.6, 23.4, 43.1, 35.3, 35.9, 36.7, 25.7, 23.3, 31],
+    "Age": [50, 30, 40, 67, 23, 67, 45, 46, 29, 56],
+    "Sugar": [1, 0, 0, 0, 1, 1, 1, 0, 0, 1]
+}
+
+df = pd.DataFrame(data)
+
+X = df[["BMI", "Age"]]
+y = df["Sugar"]
+
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+model = KNeighborsClassifier(n_neighbors=3)
+model.fit(X_scaled, y)
+
+new_patient = pd.DataFrame([[30, 40]], columns=["BMI", "Age"])
+
+new_scaled = scaler.transform(new_patient)
+
+prediction = model.predict(new_scaled)
+
+print("Predicted Sugar:", prediction[0])
+
+if prediction[0] == 1:
+    print("Sugar: Yes")
+else:
+    print("Sugar: No")
